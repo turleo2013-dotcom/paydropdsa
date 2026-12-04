@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "paydrop",
+  "version": "${version}",
+  "name": "PayDrop",
+  "description": "Payment celebrations, combos, goals and a top payer leaderboard.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.paydrop.PayDrop"] },
+  "depends": { "fabricloader": ">=0.18", "minecraft": "${mc}", "fabric-api": "*" }
+}

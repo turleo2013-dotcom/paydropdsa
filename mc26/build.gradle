@@ -1,0 +1,23 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' }
+
+version = "1.0.0+mc${minecraft_version}"
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+sourceSets.main {
+    java.srcDirs = ['java', '../common/java']
+    resources.srcDirs = ['../common/resources']
+}
+
+processResources {
+    def props = [version: project.version, mc: minecraft_version]
+    inputs.properties(props)
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
