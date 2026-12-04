@@ -1,0 +1,30 @@
+name: Build PayDrop
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21.11", dir: mc1211 }
+          - { mc: "26.1", dir: mc26 }
+          - { mc: "26.1.1", dir: mc26 }
+          - { mc: "26.1.2", dir: mc26 }
+          - { mc: "26.2", dir: mc26 }
+          - { mc: "26.3", dir: mc26 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.8.2" }
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        run: |
+          API=$(curl -sf https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+\+${{ matrix.mc }}(?=</version>)' | tail -1)
+          gradle build --no-daemon -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=$API
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PayDrop-${{ matrix.mc }}
+          path: ${{ matrix.dir }}/build/libs/*.jar
